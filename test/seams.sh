@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Seam tests for the memory queue. Sourced/run by test/run.sh.
 set -u
-BIN="$(cd "$(dirname "$0")/.." && pwd)/bin"
+BIN="$(cd "$(dirname "$0")/.." && pwd)/dist"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d)"
 fails=0
