@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # End-to-end check: append, validate, render determinism, rejection, prune, MCP round trip.
 set -uo pipefail
-BIN="$(cd "$(dirname "$0")/.." && pwd)/bin"
+BIN="$(cd "$(dirname "$0")/.." && pwd)/dist"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d)"
 fails=0
