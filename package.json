@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "description": "Append-only one-line memory store for agent instructions: keeps the prompt cache warm and the instruction file terse.",
   "bin": {
-    "memcondom": "bin/memcondom.js"
+    "memcondom": "dist/memcondom.js",
+    "memcondom-mcp": "dist/memcondom-mcp.js"
   },
   "license": "MIT",
   "type": "commonjs",
