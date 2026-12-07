@@ -16,13 +16,14 @@
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import * as path from "node:path";
 import { spawn } from "node:child_process";
 import { homedir } from "node:os";
 
-const MCP = "/home/roni/Roni_workspace/memory-condom/bin/memcondom-mcp.js";
+const MCP = process.env.MEMCONDOM_MCP || path.join(homedir(), "Roni_workspace", "memory-condom", "dist", "memcondom-mcp.js");
 // OpenCode's own runtime is not a plain node binary: spawning through process.execPath would
 // hand the applier's flags to the CLI. Use the real node that the compactor config already uses.
-const NODE = existsSync("/home/roni-saguey/.local/bin/node") ? "/home/roni-saguey/.local/bin/node" : process.execPath;
+const NODE = process.env.MEMCONDOM_NODE || process.execPath;
 const LOG = join(homedir(), ".local/state/opencode/memory-queue.log");
 
 const QUEUE_HINT =
