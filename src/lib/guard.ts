@@ -10,6 +10,8 @@
 import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
+import { join } from "node:path";
+import { homedir } from "node:os";
 import { renderMarkdown } from "./markdown.js";
 import { artifactDir } from "../artifacts.js";
 
@@ -40,7 +42,7 @@ export function storeDirs(extra: string[] = []): string[] {
   const roots = (process.env.MEMCONDOM_ROOTS || "AGENT")
     .split(",")
     .filter(Boolean)
-    .map((r) => (r === "AGENT" ? "/home/roni/Roni_workspace" : r));
+    .map((r) => (r === "AGENT" ? (process.env.MEMCONDOM_AGENT_ROOT || path.join(os.homedir(), "Roni_workspace")) : r));
   for (const root of roots) {
     let entries: fs.Dirent[] = [];
     try {
