@@ -35,28 +35,87 @@ export interface Drift {
   missing: string[];
 }
 
+/**
+ * Workspace directories worth descending into, breadth first.
+ *
+ * A single non-recursive scan was wrong after the 2026-12-10 workspace reorg moved every
+ * agent under agents/live/: the guard then saw one store, so a queued fact was applied to
+ * the JSONL and never rendered into the injected AGENTS.md. Symlinks are followed for the
+ * same reason - agents keep compatibility links at the old shallow paths.
+ */
+const SKIP_DIRS = new Set([
+  "node_modules", ".git", "dist", "build", "target", "worktrees", ".cache",
+  "venv", ".venv", "__pycache__", "logs", "state", "sessions",
+]);
+
+function walkStores(root: string, depth: number, out: Set<string>): void {
+  let entries: fs.Dirent[] = [];
+  try {
+    entries = fs.readdirSync(root, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const e of entries) {
+    const p = path.join(root, e.name);
+    let isDir = e.isDirectory();
+    if (!isDir && e.isSymbolicLink()) {
+      try {
+        isDir = fs.statSync(p).isDirectory();
+      } catch {
+        continue;
+      }
+    }
+    if (!isDir) continue;
+    try {
+      if (fs.existsSync(path.join(p, "AGENTS.jsonl"))) out.add(p);
+    } catch {
+      // unreadable directory: nothing to repair there
+    }
+    if (depth > 1 && !SKIP_DIRS.has(e.name) && !e.name.startsWith(".")) walkStores(p, depth - 1, out);
+  }
+}
+
 /** Every directory that carries a store: the global config dir plus each workspace agent. */
 export function storeDirs(extra: string[] = []): string[] {
   const dirs = new Set<string>(extra);
   dirs.add(path.join(os.homedir(), ".config/opencode"));
-  const roots = (process.env.MEMCONDOM_ROOTS || "AGENT")
+  // The shared workspace is NOT under this account's $HOME: agents live in
+  // /home/roni/Roni_workspace while the login homedir is /home/roni-saguey, and an
+  // empty ~/Roni_workspace exists beside it. Deriving the root from homedir alone made
+  // the guard see one store forever (2026-12-11).
+  const candidates = (process.env.MEMCONDOM_ROOTS || "AGENT")
     .split(",")
     .filter(Boolean)
-    .map((r) => (r === "AGENT" ? (process.env.MEMCONDOM_AGENT_ROOT || path.join(os.homedir(), "Roni_workspace")) : r));
-  for (const root of roots) {
-    let entries: fs.Dirent[] = [];
+    .flatMap((r) => {
+      if (r !== "AGENT") return [r];
+      const explicit = process.env.MEMCONDOM_AGENT_ROOT;
+      if (explicit) return [explicit];
+      return [process.env.WORKSPACE_ROOT, "/home/roni/Roni_workspace", path.join(os.homedir(), "Roni_workspace")].filter(
+        (v): v is string => Boolean(v)
+      );
+    });
+  const seen = new Set<string>();
+  for (const root of candidates) {
+    let real: string;
     try {
-      entries = fs.readdirSync(root, { withFileTypes: true });
+      real = fs.realpathSync(root);
     } catch {
       continue;
     }
-    for (const e of entries) {
-      if (!e.isDirectory()) continue;
-      const p = path.join(root, e.name);
-      if (fs.existsSync(path.join(p, "AGENTS.jsonl"))) dirs.add(p);
+    if (seen.has(real)) continue;
+    seen.add(real);
+    walkStores(real, 4, dirs);
+  }
+  // Aliases (agents/live/<x> -> ../<x>) would otherwise be guarded twice.
+  const unique = new Set<string>();
+  for (const d of dirs) {
+    try {
+      unique.add(fs.realpathSync(d));
+    } catch {
+      unique.add(d);
     }
   }
-  return [...dirs].filter((d) => fs.existsSync(path.join(d, "AGENTS.jsonl")));
+  return [...unique].filter((d) => fs.existsSync(path.join(d, "AGENTS.jsonl")));
 }
 
 function log(line: string): void {
