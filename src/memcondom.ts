@@ -14,6 +14,7 @@ import * as path from "path";
 import { LIMITS, readStore, readArchive, validate, nextId, resolve, rank, type StoreRecord } from "./lib/store.js";
 import { importMarkdown, renderMarkdown, mergeFragments, renderTokens, budget } from "./lib/markdown.js";
 import { guardAll, guardDir, writeLocked } from "./lib/guard.js";
+import { writeArtifact } from "./artifacts.js";
 
 process.stdout.on("error", () => {});
 
@@ -252,8 +253,23 @@ function cmdPrune(argv: string[]): void {
   const archive = arg(args, "archive") || file + ".archive";
   fs.appendFileSync(archive, drop.map((r) => JSON.stringify(r)).join("\n") + "\n");
   fs.writeFileSync(file, keep.map((r) => JSON.stringify(r)).join("\n") + "\n");
+  // The archive is searchable but nobody reads it; the artifact is the human-readable copy, one
+  // section per topic, so a pruned fact is never lost and never re-enters the prompt (owner,
+  // 2026-12-11: removed memories move to artifacts).
+  const written = writeArtifact(
+    `memory-prune-${path.basename(path.dirname(path.resolve(file))) || "store"}`,
+    `# Memory prune — ${path.resolve(file)}\n\n` +
+      `Dropped ${drop.length} records to fit ${maxTokens || maxRecords} (${maxTokens ? "tokens" : "records"}). ` +
+      `${kept.size} live records kept. The searchable copy is ${path.basename(archive)}.\n\n` +
+      drop
+        .map((r) => `- [${String(r.topic || "general")}] ${String(r.text || "")}`)
+        .join("\n") +
+      "\n",
+    file
+  );
   process.stdout.write(
-    `archived ${drop.length} lines, kept ${keep.length} records, now ~${renderTokens(file)} tokens (cap ${maxTokens || "-"})\n`
+    `archived ${drop.length} lines, kept ${keep.length} records, now ~${renderTokens(file)} tokens (cap ${maxTokens || "-"})\n` +
+      `detail kept in artifact: ${written}\n`
   );
 }
 

@@ -190,5 +190,5 @@ export function renderTokens(file: string): number {
 }
 
 export function budget(): number {
-  return parseInt(process.env.MEMCONDOM_MAX_TOKENS || "25000", 10);
+  return parseInt(process.env.MEMCONDOM_MAX_TOKENS || "10000", 10);
 }
