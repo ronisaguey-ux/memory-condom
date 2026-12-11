@@ -185,5 +185,5 @@ function renderTokens(file) {
     return estimateTokens(Buffer.byteLength(renderMarkdown(file), "utf8"));
 }
 function budget() {
-    return parseInt(process.env.MEMCONDOM_MAX_TOKENS || "25000", 10);
+    return parseInt(process.env.MEMCONDOM_MAX_TOKENS || "10000", 10);
 }
