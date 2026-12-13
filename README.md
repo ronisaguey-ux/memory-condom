@@ -145,3 +145,14 @@ npm run typecheck # tsc --noEmit
 `bin/memcondom.js`, `bin/memcondom-mcp.js`, `bin/artifacts.js` and `bin/lib/*.js` are executable
 shims that load `dist/`; their paths are referenced by MCP configs and systemd units, so they must
 not move. `dist/` is committed because there is no build step at runtime.
+
+## Our stack
+
+Built inside our own agent stack and recommended alongside it:
+
+- [tool-call-compactor](https://github.com/ronisaguey-ux/tool-call-compactor) — one MCP entry point for the agent: grouped tools, budgeted results, a single config line.
+- [token-condom](https://github.com/ronisaguey-ux/token-condom) — trims tool output (JSON, logs, tables) before it reaches the model.
+- [commit-condom](https://github.com/ronisaguey-ux/commit-condom) — the pre-push gate these commits go through: file and line caps, conventional subjects, secret scan.
+
+This project still runs standalone, but outside that stack you re-wire delivery, model fallback
+and the commit gate yourself.
