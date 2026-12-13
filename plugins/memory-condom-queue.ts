@@ -20,7 +20,12 @@ import * as path from "node:path";
 import { spawn } from "node:child_process";
 import { homedir } from "node:os";
 
-const MCP = process.env.MEMCONDOM_MCP || path.join(homedir(), "Roni_workspace", "memory-condom", "dist", "memcondom-mcp.js");
+// The repo is not always checked out under $HOME/<workspace>/memory-condom: the
+// workspace directory name is configurable and MEMCONDOM_MCP wins outright.
+const WORKSPACE_DIR = process.env.MEMCONDOM_WORKSPACE || "Roni_workspace";
+const MCP =
+  process.env.MEMCONDOM_MCP ||
+  path.join(homedir(), WORKSPACE_DIR, "memory-condom", "dist", "memcondom-mcp.js");
 // OpenCode's own runtime is not a plain node binary: spawning through process.execPath would
 // hand the applier's flags to the CLI. Use the real node that the compactor config already uses.
 const NODE = process.env.MEMCONDOM_NODE || process.execPath;

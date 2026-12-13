@@ -61,8 +61,29 @@ memcondom prune --max 400 --file AGENTS.jsonl                   # archive the ol
 Store resolution: `$MEMCONDOM_FILE` → `./AGENTS.jsonl` → `~/.config/opencode/AGENTS.jsonl`.
 
 ```json
-{"mcp": {"memory-condom": {"type": "local", "command": ["node", "/home/roni/Roni_workspace/memory-condom/bin/memcondom-mcp.js"]}}}
+{"mcp": {"memory-condom": {"type": "local", "command": ["node", "/path/to/memory-condom/bin/memcondom-mcp.js"]}}}
 ```
+
+### Configuration
+
+Every knob has a working default, so an install needs no config file.
+
+| variable | default | meaning |
+| --- | --- | --- |
+| `MEMCONDOM_FILE` | (see above) | the store to read and write |
+| `MEMCONDOM_ARTIFACTS` | `<store>/artifacts` | directory for long-form artifacts |
+| `MEMCONDOM_MAX_TOKENS` | `10000` | injected-memory token budget; a write that would exceed it is refused |
+| `MEMCONDOM_MAX_TEXT` | `400` | max characters in one fact's `text` |
+| `MEMCONDOM_MAX_TOPIC` | `40` | max characters in a topic |
+| `MEMCONDOM_MAX_ID` | `12` | max characters in a fact id |
+| `MEMCONDOM_MAX_TAG` | `20` | max characters in one tag |
+| `MEMORY_WINDOW_TURNS` | `80` | turns unlocked after a compaction |
+| `MEMCONDOM_ROOTS` | `AGENT` | comma-separated roots the guard scans; `AGENT` expands to the workspace roots |
+| `MEMCONDOM_AGENT_ROOT` | — | one explicit workspace root for the guard |
+| `MEMCONDOM_LEGACY_ROOT` | `/home/roni/Roni_workspace` | extra workspace root kept for installs where it lives outside `$HOME` |
+| `MEMCONDOM_WORKSPACE` | `Roni_workspace` | workspace directory name the plugin uses to find the MCP binary |
+| `MEMCONDOM_MCP` | `$HOME/<workspace>/memory-condom/dist/memcondom-mcp.js` | explicit path to the MCP binary |
+| `MEMCONDOM_NODE` | `process.execPath` | node binary the plugin spawns |
 
 ## Artifacts — where the yapping goes
 
