@@ -28,6 +28,7 @@ import * as path from "path";
 
 import * as artifacts from "./artifacts.js";
 import { readStore, readArchive, resolve, validate, nextId, rank, LIMITS, slugTopic, type StoreRecord } from "./lib/store.js";
+import { writeLocked } from "./lib/guard.js";
 import { renderTokens, budget, renderMarkdown } from "./lib/markdown.js";
 import { checkAndUseEdit, LOCKED_MESSAGE } from "./lib/memory_window.js";
 import { claimPending, deleteFutureMemory, editFutureMemory, pendingFuture, readFuture, writeFutureMemory } from "./lib/future.js";
@@ -195,7 +196,10 @@ export function applyQueued(dir?: string, compactionId?: string, session?: strin
     }
   }
   try {
-    fs.writeFileSync(path.join(targetDir, "AGENTS.md"), renderMarkdown(file));
+    // The guard locks AGENTS.md to 0444 on every sweep, so a plain write loses to EACCES
+    // and the applied fact never reaches the injected file (2026-12-11). writeLocked
+    // lifts the bit, writes, and re-locks.
+    writeLocked(path.join(targetDir, "AGENTS.md"), renderMarkdown(file));
   } catch (error) {
     results.push(`render failed: ${(error as Error).message}`);
   }
