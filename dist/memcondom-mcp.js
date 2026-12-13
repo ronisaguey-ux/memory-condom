@@ -62,6 +62,7 @@ const os = __importStar(require("os"));
 const path = __importStar(require("path"));
 const artifacts = __importStar(require("./artifacts.js"));
 const store_js_1 = require("./lib/store.js");
+const guard_js_1 = require("./lib/guard.js");
 const markdown_js_1 = require("./lib/markdown.js");
 const future_js_1 = require("./lib/future.js");
 function currentSessionId(targetDir) {
@@ -207,7 +208,10 @@ function applyQueued(dir, compactionId, session) {
         }
     }
     try {
-        fs.writeFileSync(path.join(targetDir, "AGENTS.md"), (0, markdown_js_1.renderMarkdown)(file));
+        // The guard locks AGENTS.md to 0444 on every sweep, so a plain write loses to EACCES
+        // and the applied fact never reaches the injected file (2026-12-11). writeLocked
+        // lifts the bit, writes, and re-locks.
+        (0, guard_js_1.writeLocked)(path.join(targetDir, "AGENTS.md"), (0, markdown_js_1.renderMarkdown)(file));
     }
     catch (error) {
         results.push(`render failed: ${error.message}`);
