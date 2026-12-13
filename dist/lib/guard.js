@@ -41,7 +41,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.LOG = void 0;
+exports.LEGACY_WORKSPACE_ROOT = exports.LOG = void 0;
 exports.storeDirs = storeDirs;
 exports.writeLocked = writeLocked;
 exports.driftOf = driftOf;
@@ -97,14 +97,16 @@ function walkStores(root, depth, out) {
             walkStores(p, depth - 1, out);
     }
 }
+/** The owner's original split of workspace and login home, kept as the default so an
+ *  existing install keeps scanning the same tree. Override with MEMCONDOM_LEGACY_ROOT. */
+exports.LEGACY_WORKSPACE_ROOT = process.env.MEMCONDOM_LEGACY_ROOT || "/home/roni/Roni_workspace";
 /** Every directory that carries a store: the global config dir plus each workspace agent. */
 function storeDirs(extra = []) {
     const dirs = new Set(extra);
     dirs.add(path.join(os.homedir(), ".config/opencode"));
-    // The shared workspace is NOT under this account's $HOME: agents live in
-    // /home/roni/Roni_workspace while the login homedir is /home/roni-saguey, and an
-    // empty ~/Roni_workspace exists beside it. Deriving the root from homedir alone made
-    // the guard see one store forever (2026-12-11).
+    // A shared workspace need NOT live under this account's $HOME (the original box had it
+    // outside, with an empty ~/Roni_workspace beside it). Deriving the root from homedir alone
+    // made the guard see one store forever, so the legacy root is tried as well (2026-12-11).
     const candidates = (process.env.MEMCONDOM_ROOTS || "AGENT")
         .split(",")
         .filter(Boolean)
@@ -114,7 +116,7 @@ function storeDirs(extra = []) {
         const explicit = process.env.MEMCONDOM_AGENT_ROOT;
         if (explicit)
             return [explicit];
-        return [process.env.WORKSPACE_ROOT, "/home/roni/Roni_workspace", path.join(os.homedir(), "Roni_workspace")].filter((v) => Boolean(v));
+        return [process.env.WORKSPACE_ROOT, exports.LEGACY_WORKSPACE_ROOT, path.join(os.homedir(), "Roni_workspace")].filter((v) => Boolean(v));
     });
     const seen = new Set();
     for (const root of candidates) {
