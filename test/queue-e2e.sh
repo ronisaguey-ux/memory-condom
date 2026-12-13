@@ -1,7 +1,7 @@
 #!/bin/bash
 # End-to-end check of the queue -> compaction-apply design, in a scratch store.
 set -u
-REPO=/home/roni/Roni_workspace/memory-condom
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
 TEST=~/.local/state/opencode/mc-test
 rm -rf "$TEST"; mkdir -p "$TEST"
 : > "$TEST/AGENTS.jsonl"

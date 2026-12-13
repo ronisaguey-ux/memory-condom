@@ -26,7 +26,12 @@ writeFileSync(
   JSON.stringify([pending('fm_hook_1', 'the compaction hook applied this')])
 )
 
-const plugin = await import('/home/roni-saguey/.config/opencode/plugins/memory-condom-queue.ts')
+// The plugin under test is the repo copy; MEMCONDOM_PLUGIN points at an installed
+// copy on a box that runs it from ~/.config/opencode/plugins.
+const pluginUrl =
+  process.env.MEMCONDOM_PLUGIN ||
+  new URL('../plugins/memory-condom-queue.ts', import.meta.url).href
+const plugin = await import(pluginUrl)
 
 let compactionHook = null
 let toolHook = null
@@ -113,7 +118,7 @@ console.log(shellBlocked ? 'ok   shell mutation refused' : 'FAIL shell mutation 
 
 let allowed = true
 try {
-  await toolHook({ tool: 'bash', input: { command: 'ls /home/roni-saguey | head -3' } })
+  await toolHook({ tool: 'bash', input: { command: 'ls /tmp | head -3' } })
 } catch {
   allowed = false
 }
