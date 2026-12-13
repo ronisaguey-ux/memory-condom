@@ -50,7 +50,18 @@ exports.rank = rank;
 exports.tokens = tokens;
 exports.slugTopic = slugTopic;
 const fs = __importStar(require("fs"));
-exports.LIMITS = { text: 400, topic: 40, id: 12, tag: 20 };
+function envLimit(name, fallback) {
+    const n = Number(process.env[name]);
+    return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+/** Field caps. The defaults are the original limits; each can be raised or lowered
+ *  through its environment variable without touching the schema. */
+exports.LIMITS = {
+    text: envLimit("MEMCONDOM_MAX_TEXT", 400),
+    topic: envLimit("MEMCONDOM_MAX_TOPIC", 40),
+    id: envLimit("MEMCONDOM_MAX_ID", 12),
+    tag: envLimit("MEMCONDOM_MAX_TAG", 20),
+};
 exports.TOKEN_RE = /^[a-z0-9][a-z0-9/._-]*$/;
 exports.OPS = new Set(["edit", "del"]);
 function readStore(file) {

@@ -49,7 +49,19 @@ export interface Limits {
   tag: number;
 }
 
-export const LIMITS: Limits = { text: 400, topic: 40, id: 12, tag: 20 };
+function envLimit(name: string, fallback: number): number {
+  const n = Number(process.env[name]);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
+/** Field caps. The defaults are the original limits; each can be raised or lowered
+ *  through its environment variable without touching the schema. */
+export const LIMITS: Limits = {
+  text: envLimit("MEMCONDOM_MAX_TEXT", 400),
+  topic: envLimit("MEMCONDOM_MAX_TOPIC", 40),
+  id: envLimit("MEMCONDOM_MAX_ID", 12),
+  tag: envLimit("MEMCONDOM_MAX_TAG", 20),
+};
 export const TOKEN_RE = /^[a-z0-9][a-z0-9/._-]*$/;
 export const OPS: ReadonlySet<string> = new Set(["edit", "del"]);
 
